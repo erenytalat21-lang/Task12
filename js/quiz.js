@@ -36,9 +36,19 @@ export default class Quiz {
 
     const data = await response.json();
 
-    if (data.response_code !== 0) {
-      throw new Error("Failed to fetch questions");
-    }
+
+    
+if (data.response_code !== 0) {
+  const errors = {
+    1: "Not enough questions available for your selection.",
+    2: "Invalid API parameters.",
+    3: "Session token not found.",
+    4: "Session token is empty.",
+    5: "Too many requests. Please wait a few seconds and try again."
+  };
+
+  throw new Error(errors[data.response_code] || "Failed to fetch questions.");
+}
 
     this.questions = data.results;
     return this.questions;
