@@ -25,10 +25,15 @@ export default class Quiz {
 
     return `https://opentdb.com/api.php?${params.toString()}`;
   }
+async getQuestions() {
+  const url = this.buildApiUrl();
 
-  async getQuestions() {
-    const url = this.buildApiUrl();
+  console.log("API URL:", url);
+
+  try {
     const response = await fetch(url);
+
+    console.log("Response status:", response.status);
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -36,24 +41,20 @@ export default class Quiz {
 
     const data = await response.json();
 
+    console.log("API data:", data);
 
-    
-if (data.response_code !== 0) {
-  const errors = {
-    1: "Not enough questions available for your selection.",
-    2: "Invalid API parameters.",
-    3: "Session token not found.",
-    4: "Session token is empty.",
-    5: "Too many requests. Please wait a few seconds and try again."
-  };
-
-  throw new Error(errors[data.response_code] || "Failed to fetch questions.");
-}
+    if (data.response_code !== 0) {
+      throw new Error(`API Error Code: ${data.response_code}`);
+    }
 
     this.questions = data.results;
     return this.questions;
-  }
 
+  } catch (error) {
+    console.error("API FETCH ERROR:", error);
+    throw error;
+  }
+}
   incrementScore() {
     this.score += 1;
   }
@@ -157,8 +158,8 @@ if (data.response_code !== 0) {
         ${
           isNewHighScore
             ? `<div class="new-record-badge">
-                 <i class="fa-solid fa-star"></i> New High Score!
-               </div>`
+                <i class="fa-solid fa-star"></i> New High Score!
+              </div>`
             : ""
         }
 
